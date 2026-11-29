@@ -3,7 +3,7 @@
   --vp-c-brand-2: #3b82f6;
   --vp-c-brand-3: #60a5fa;
   --book-brand-soft: #eff6ff;
-  --book-outline-width: clamp(280px, 25vw, 380px);
+  --book-outline-width: clamp(220px, var(--book-outline-preferred-width, clamp(280px, 25vw, 380px)), min(640px, 45vw));
   --vp-layout-max-width: 100vw;
 }
 
@@ -73,6 +73,82 @@ body {
 .VPDoc .left-aside .aside-container::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: var(--vp-c-divider);
+}
+
+.book-outline-resize-handle {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .VPDoc .left-aside .aside-container.has-outline-control {
+    padding-right: 12px;
+    scrollbar-width: none;
+  }
+
+  .VPDoc .left-aside .aside-container.has-outline-control::-webkit-scrollbar {
+    display: none;
+  }
+
+  .VPDoc .left-aside .book-outline-resize-handle {
+    display: block;
+    position: fixed;
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 8px);
+    bottom: 8px;
+    left: calc(var(--book-outline-width) - 44px);
+    z-index: 20;
+    width: 12px;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+
+  .book-outline-resize-handle::before {
+    content: '';
+    position: absolute;
+    inset: 0 5px;
+    border-radius: 2px;
+    background: var(--vp-c-divider);
+  }
+
+  .book-outline-scroll-thumb {
+    position: absolute;
+    top: 0;
+    left: 2px;
+    width: 8px;
+    border-radius: 6px;
+    background: var(--vp-c-text-3);
+  }
+
+  .book-outline-resize-handle:hover .book-outline-scroll-thumb,
+  .book-outline-resize-handle:focus-visible .book-outline-scroll-thumb,
+  .book-outline-resize-handle.is-scrolling .book-outline-scroll-thumb,
+  .book-outline-resize-handle.is-dragging .book-outline-scroll-thumb {
+    background: var(--vp-c-brand-1);
+  }
+
+  .book-outline-resize-handle:hover::before,
+  .book-outline-resize-handle:focus-visible::before,
+  .book-outline-resize-handle.is-dragging::before {
+    inset-inline: 4px;
+    background: var(--vp-c-brand-1);
+  }
+
+  .VPDoc .left-aside .aside-curtain {
+    width: calc(var(--book-outline-width) - 32px);
+  }
+}
+
+html.book-outline-resizing,
+html.book-outline-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+html.book-outline-scrolling,
+html.book-outline-scrolling * {
+  cursor: ns-resize !important;
+  user-select: none !important;
 }
 
 .VPDoc .left-aside .VPDocAsideOutline {

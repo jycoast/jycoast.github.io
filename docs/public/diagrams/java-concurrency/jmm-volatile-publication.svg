@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="490" viewBox="0 0 800 490" role="img" aria-labelledby="title desc">
+  <title id="title">volatile 标记连接普通数据的写入与读取</title>
+  <desc id="desc">线程 A 的 写普通变量 a = 1 先于 写 volatile flag = true，通过 同一个 volatile 变量 连接线程 B 的 读 flag，得到 true，再连接 读取 a，得到 1。前提：同一实例，A 只发布一次，且没有其他线程修改 a 或 flag</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker></defs>
+  <rect width="800" height="490" rx="18" fill="#f8fafc"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle">
+    <text x="400" y="40" font-size="26" font-weight="700" fill="#0f172a">volatile 标记连接普通数据的写入与读取</text>
+    <text x="200" y="88" font-size="23" font-weight="700" fill="#334155">线程 A</text>
+    <text x="600" y="88" font-size="23" font-weight="700" fill="#334155">线程 B</text>
+    <rect x="40" y="110" width="320" height="72" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="440" y="110" width="320" height="72" rx="12" fill="#dbeafe" stroke="#93c5fd"/>
+    <rect x="40" y="267" width="320" height="72" rx="12" fill="#dbeafe" stroke="#93c5fd"/>
+    <rect x="440" y="267" width="320" height="72" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="200" y="155" font-size="24" fill="#0f172a">写普通变量 a = 1</text>
+    <text x="600" y="155" font-size="24" fill="#1e40af">读 flag，得到 true</text>
+    <text x="200" y="312" font-size="24" fill="#1e40af">写 volatile flag = true</text>
+    <text x="600" y="312" font-size="24" fill="#0f172a">读取 a，得到 1</text>
+    <path d="M 200 190 L 200 257" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <path d="M 600 190 L 600 257" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="113" y="230" font-size="20" fill="#475569">程序顺序</text>
+    <text x="687" y="230" font-size="20" fill="#475569">程序顺序</text>
+    <path d="M 368 303 L 400 303 L 400 146 L 432 146" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="267" y="210" width="266" height="32" rx="8" fill="#eff6ff"/>
+    <text x="400" y="233" font-size="20" font-weight="700" fill="#1d4ed8">同一个 volatile 变量</text>
+    <rect x="40" y="366" width="720" height="58" rx="12" fill="#dcfce7"/>
+    <text x="400" y="403" font-size="22" font-weight="700" fill="#166534">写 a → 发布 flag → 读取 flag → 读 a</text>
+    <text x="400" y="461" font-size="20" fill="#475569">前提：同一实例，A 只发布一次，且没有其他线程修改 a 或 flag</text>
+  </g>
+</svg>

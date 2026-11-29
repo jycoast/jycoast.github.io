@@ -1,6 +1,8 @@
 ---
-title: Jvm层面的管程实现-synchronized
+title: synchronized 的 JVM 实现
 ---
+
+前两节介绍了 synchronized 的用法和等待通知机制。接下来结合监视器，观察这些操作在 JVM 中如何管理锁状态、竞争线程和条件等待。本文采用 HotSpot JDK 8 源码线索与简化示例。
 
 ### synchronized 与管程
 
@@ -212,6 +214,17 @@ Mark Word 是一个动态结构，其内容根据锁状态变化：
 - 回收：
   - 如果 ObjectMonitor 不再需要，JVM 将其放回空闲池（gFreeMonitorList）。
 
-### 思考题
+### wait/notify 的实现原理
 
-既然 synchronized 和 Lock 都是基于管程来实现的，那为什么已经有了synchronized ，还需要 Lock ？
+`wait` 和 `notify` 在 JVM 层面对应的是 `ObjectMonitor` 上的操作。前面已经介绍了它们的使用规则，这里结合监视器看等待线程的流转关系：
+
+`synchronized` 的监视器里有两类队列：
+
+- **入口队列**（EntryList）：等着抢锁的线程
+- **等待队列**（WaitSet）：调用了 `wait()` 后挂起的线程
+
+`wait()` 做的事是：把当前线程放进 `WaitSet`，释放监视器，然后挂起；`notify()` 做的事是：从 `WaitSet` 里挑一个（或全部）线程移到 `EntryList`，让它重新参与抢锁。**唤醒不等于立即继续执行**，被唤醒的线程还得再去抢一次锁——这正好解释了为什么醒来后条件可能又变了，也再次说明了为什么必须用 `while`。
+
+### 从内置锁到显式锁
+
+synchronized 通过监视器管理持有者、重入次数和等待线程。实际使用中，如果还需要可中断、可超时的锁获取方式，就会用到显式锁。接下来从 Lock 的使用讲起，再看 AQS 如何实现这些能力。

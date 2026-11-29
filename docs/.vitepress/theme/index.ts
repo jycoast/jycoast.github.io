@@ -1,4 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
+import { h } from 'vue'
+import OutlineResizeHandle from './components/OutlineResizeHandle.vue'
+import CASFlow from './components/CASFlow.vue'
 import CLHQueue from './components/CLHQueue.vue'
 import './styles/custom.css'
 
@@ -137,7 +140,11 @@ function scheduleOutlineEnhancement() {
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, {
+    'aside-top': () => h(OutlineResizeHandle),
+  }),
   enhanceApp({ app, router }) {
+    app.component('CASFlow', CASFlow)
     app.component('CLHQueue', CLHQueue)
 
     const previousBeforeRouteChange = router.onBeforeRouteChange

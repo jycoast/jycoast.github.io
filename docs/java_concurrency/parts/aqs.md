@@ -1,6 +1,49 @@
 ---
-title: Java语言层面的管程实现-AQS
+title: AQS：JDK 中的同步器实现
 ---
+
+上一节介绍了 Lock 的使用方式。接下来以 AQS 为线索，理解 JDK 如何组织同步状态、线程排队与唤醒，并与前面 synchronized 的监视器实现相互对照。
+
+AQS 使用 CAS 争用同步状态：只有当前值等于预期值时才更新，比较和更新是一个原子操作。基础篇已经介绍了 CAS 的使用限制与硬件实现，这里关注它如何用于同步状态的竞争。竞争失败的线程还需要暂停与恢复执行，因此先看 LockSupport，再进入队列与状态管理的源码。
+
+### LockSupport：更底层的等待通知
+
+`wait` / `notify` 有两个限制：必须在 `synchronized` 里用，且唤醒必须在等待之后发生（先 `notify` 后 `wait`，那个 `notify` 就丢了）。
+
+`LockSupport` 绕开了这两点，它提供的是线程级别的阻塞与唤醒：
+
+```java
+public class LockSupportDemo {
+
+    public static void main(String[] args) throws InterruptedException {
+        Thread t = new Thread(() -> {
+            System.out.println("线程开始等待");
+            // 阻塞当前线程，不要求持有任何锁
+            LockSupport.park();
+            System.out.println("线程被唤醒");
+        });
+        t.start();
+
+        Thread.sleep(1000);
+        System.out.println("主线程发起唤醒");
+        // 唤醒指定线程
+        LockSupport.unpark(t);
+    }
+}
+```
+
+关键差异：
+
+| | `wait` / `notify` | `LockSupport.park` / `unpark` |
+| --- | --- | --- |
+| 是否必须在 `synchronized` 内 | 必须 | 不需要 |
+| 唤醒对象 | 只能唤醒等待同一个监视器的线程 | 可以直接指定线程 |
+| 先唤醒后等待 | 唤醒会丢失 | **许可机制**，`unpark` 先调用，`park` 会立即返回 |
+| 中断表现 | 抛 `InterruptedException` | 直接返回，不抛异常 |
+
+最后一点很重要：`LockSupport` 内部用一个「许可」（permit）来记录状态，`unpark` 相当于发放许可，`park` 消费许可。许可最多一个，这点和 `Semaphore(1)` 类似。
+
+`LockSupport` 是 `AQS` 里阻塞线程的实现基础——`ReentrantLock` 在抢不到锁时，最终就是通过 `LockSupport.park()` 挂起的，下面的 AQS 源码分析会具体使用这套机制。
 
 ### AQS 源码探究
 

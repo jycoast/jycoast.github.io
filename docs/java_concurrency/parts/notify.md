@@ -2,7 +2,7 @@
 title: 并发、线程与等待通知机制
 ---
 
-前面几节都在讲「怎么让线程之间不打架」——互斥。但线程之间不只有竞争，还有**协作**：一个线程要等另一个线程准备好才能继续。这就是并发编程的另一个核心问题：同步。
+上一节介绍了如何用 `synchronized` 保护共享数据。但线程之间不只有竞争，还有**协作**：一个线程要等另一个线程准备好才能继续。这就是并发编程的另一个核心问题：同步。
 
 Java 里实现线程协作的原语是 `wait` / `notify`，它和管程是同一套东西的两个面。这一节先把线程本身说清楚，再看等待通知机制是怎么工作的。
 
@@ -40,7 +40,7 @@ Java 里实现线程协作的原语是 `wait` / `notify`，它和管程是同一
 2. `wait()` 会**释放锁**并进入等待队列，被唤醒后**重新竞争锁**，拿到锁才从 `wait()` 返回
 3. **必须在循环里判断条件**，用 `while` 而不是 `if`
 
-第三条最容易写错，原因在下一节解释。
+第三条最容易写错，原因在下文“为什么必须用 while 而不是 if”中解释。
 
 ```java
 public class ProducerConsumer {
@@ -144,60 +144,10 @@ if (count == 0) {
 
 `wait` 必须释放锁，否则别的线程永远进不来改条件，就会死等下去——这也是「`wait` 必须在同步块里」的根本原因：**不持有锁，就无从谈释放锁**。
 
-### wait/notify 的实现原理
-
-`wait` 和 `notify` 在 JVM 层面对应的是 `ObjectMonitor` 上的操作。理解它需要管程模型，这部分我们已经在《管程》和《Jvm层面的管程实现-synchronized》里详细讲过，这里只补一句关键结论：
-
-`synchronized` 的监视器里有两类队列：
-
-- **入口队列**（EntryList）：等着抢锁的线程
-- **等待队列**（WaitSet）：调用了 `wait()` 后挂起的线程
-
-`wait()` 做的事是：把当前线程放进 `WaitSet`，释放监视器，然后挂起；`notify()` 做的事是：从 `WaitSet` 里挑一个（或全部）线程移到 `EntryList`，让它重新参与抢锁。**唤醒不等于立即继续执行**，被唤醒的线程还得再去抢一次锁——这正好解释了为什么醒来后条件可能又变了，也再次说明了为什么必须用 `while`。
-
-### LockSupport：更底层的等待通知
-
-`wait` / `notify` 有两个限制：必须在 `synchronized` 里用，且唤醒必须在等待之后发生（先 `notify` 后 `wait`，那个 `notify` 就丢了）。
-
-`LockSupport` 绕开了这两点，它提供的是线程级别的阻塞与唤醒：
-
-```java
-public class LockSupportDemo {
-
-    public static void main(String[] args) throws InterruptedException {
-        Thread t = new Thread(() -> {
-            System.out.println("线程开始等待");
-            // 阻塞当前线程，不要求持有任何锁
-            LockSupport.park();
-            System.out.println("线程被唤醒");
-        });
-        t.start();
-
-        Thread.sleep(1000);
-        System.out.println("主线程发起唤醒");
-        // 唤醒指定线程
-        LockSupport.unpark(t);
-    }
-}
-```
-
-关键差异：
-
-| | `wait` / `notify` | `LockSupport.park` / `unpark` |
-| --- | --- | --- |
-| 是否必须在 `synchronized` 内 | 必须 | 不需要 |
-| 唤醒对象 | 只能唤醒等待同一个监视器的线程 | 可以直接指定线程 |
-| 先唤醒后等待 | 唤醒会丢失 | **许可机制**，`unpark` 先调用，`park` 会立即返回 |
-| 中断表现 | 抛 `InterruptedException` | 直接返回，不抛异常 |
-
-最后一点很重要：`LockSupport` 内部用一个「许可」（permit）来记录状态，`unpark` 相当于发放许可，`park` 消费许可。许可最多一个，这点和 `Semaphore(1)` 类似。
-
-`LockSupport` 是 `AQS` 里阻塞线程的实现基础——`ReentrantLock` 在抢不到锁时，最终就是通过 `LockSupport.park()` 挂起的，这部分我们在 AQS 源码那节看过。
-
 ### 小结
 
-- 并发编程有两大核心问题：**互斥**和**同步**（协作）。前面几节讲互斥，这节讲同步。
+- 并发编程有两大核心问题：**互斥**和**同步**（协作）。上一节讲 `synchronized` 的互斥用法，这节讲等待与通知。
 - 等待通知机制的载体是对象的**监视器**，所以 `wait` / `notify` 定义在 `Object` 上。
 - 三条铁律：必须在 `synchronized` 内；`wait` 释放锁；**条件判断必须用 `while` 循环**。
 - 默认用 `notifyAll()`，`notify()` 只有在等待条件完全相同时才安全。
-- 需要更底层的控制（不持有锁、指定线程、不丢失唤醒）时，用 `LockSupport`。
+对象监视器如何管理等待线程，将在《synchronized 的 JVM 实现》中展开；LockSupport 的线程阻塞与唤醒机制，则放到 AQS 实现一篇介绍。

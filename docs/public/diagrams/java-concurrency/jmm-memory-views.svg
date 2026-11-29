@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="620" viewBox="0 0 800 620" role="img" aria-labelledby="title desc">
+  <title id="title">JMM：主内存、本地内存与共享变量副本</title>
+  <desc id="desc">主内存中存放共享变量 x 和 y。线程 A 和线程 B 各自对应一块本地内存，其中存放共享变量的副本。蓝色向下箭头表示读取，绿色向上箭头表示写回。线程使用各自的本地副本进行读写；这是抽象模型，不是硬件布局。</desc>
+  <defs>
+    <marker id="read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#2563eb"/></marker>
+    <marker id="write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#15803d"/></marker>
+    <marker id="access" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="800" height="620" rx="18" fill="#f8fafc"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle">
+    <text x="400" y="42" font-size="26" font-weight="700" fill="#0f172a">主内存与本地内存</text>
+    <rect x="50" y="67" width="700" height="132" rx="14" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="400" y="104" font-size="25" font-weight="700" fill="#1e40af">主内存</text>
+    <rect x="175" y="125" width="195" height="49" rx="8" fill="#fff" stroke="#93c5fd"/>
+    <rect x="430" y="125" width="195" height="49" rx="8" fill="#fff" stroke="#93c5fd"/>
+    <text x="272" y="157" font-size="22" fill="#1e40af">共享变量 x</text>
+    <text x="527" y="157" font-size="22" fill="#1e40af">共享变量 y</text>
+    <path d="M150 207 V283" stroke="#2563eb" stroke-width="3" marker-end="url(#read)"/>
+    <path d="M280 283 V207" stroke="#15803d" stroke-width="3" marker-end="url(#write)"/>
+    <path d="M520 207 V283" stroke="#2563eb" stroke-width="3" marker-end="url(#read)"/>
+    <path d="M650 283 V207" stroke="#15803d" stroke-width="3" marker-end="url(#write)"/>
+    <text x="111" y="252" font-size="21" fill="#1d4ed8">读取</text>
+    <text x="320" y="252" font-size="21" fill="#15803d">写回</text>
+    <text x="480" y="252" font-size="21" fill="#1d4ed8">读取</text>
+    <text x="690" y="252" font-size="21" fill="#15803d">写回</text>
+    <rect x="50" y="292" width="330" height="139" rx="14" fill="#fff" stroke="#94a3b8"/>
+    <rect x="420" y="292" width="330" height="139" rx="14" fill="#fff" stroke="#94a3b8"/>
+    <text x="215" y="328" font-size="23" font-weight="700" fill="#0f172a">本地内存 A（工作内存）</text>
+    <text x="585" y="328" font-size="23" font-weight="700" fill="#0f172a">本地内存 B（工作内存）</text>
+    <rect x="75" y="350" width="280" height="56" rx="9" fill="#eff6ff"/>
+    <rect x="445" y="350" width="280" height="56" rx="9" fill="#eff6ff"/>
+    <text x="215" y="385" font-size="22" fill="#1e40af">共享变量副本：x、y</text>
+    <text x="585" y="385" font-size="22" fill="#1e40af">共享变量副本：x、y</text>
+    <path d="M215 442 V491" stroke="#64748b" stroke-width="2.5" marker-start="url(#access)" marker-end="url(#access)"/>
+    <path d="M585 442 V491" stroke="#64748b" stroke-width="2.5" marker-start="url(#access)" marker-end="url(#access)"/>
+    <text x="302" y="475" font-size="20" fill="#475569">使用与赋值</text>
+    <text x="672" y="475" font-size="20" fill="#475569">使用与赋值</text>
+    <rect x="130" y="501" width="170" height="53" rx="26" fill="#e2e8f0"/>
+    <rect x="500" y="501" width="170" height="53" rx="26" fill="#e2e8f0"/>
+    <text x="215" y="536" font-size="24" font-weight="700" fill="#334155">线程 A</text>
+    <text x="585" y="536" font-size="24" font-weight="700" fill="#334155">线程 B</text>
+  </g>
+</svg>
