@@ -18,10 +18,10 @@ export default {
     },
     {
       title: '核心篇：内存模型与内存屏障',
-      articles: ['jmm', 'happens-before', 'jvm-memory-barriers', 'cpu-cache'],
+      articles: ['jmm', 'happens-before', 'jvm-memory-barriers', 'visibility-barriers', 'cpu-cache'],
     },
     { title: '核心篇：总结', articles: ['nature'] },
     { title: '实战篇', articles: ['juc', 'blocking-queue', 'thread-pool', 'distributed-lock'] },
-    { title: '番外篇', articles: ['mysql-concurrency', 'redis-concurrency'] },
+    { title: '番外篇', articles: ['double-checked-locking', 'mysql-concurrency', 'redis-concurrency'] },
   ],
 }
