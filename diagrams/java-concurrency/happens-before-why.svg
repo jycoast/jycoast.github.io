@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="850" viewBox="0 0 800 850" role="img" aria-labelledby="title desc">
+  <title id="title">晚一点读取与建立 happens-before 关系的区别</title>
+  <desc id="desc">共享变量 x 初始为 0，线程 A 写入 42，没有其他写入。上图：线程 B 休眠后读取，即使实际读取时间更晚，也不能保证读到 42。下图：A 持锁写入后释放锁 L，B 随后取得同一把锁 L 并读取，程序顺序与锁定规则连接起写入和读取，因此 B 必须读到 42。蓝色箭头表示 happens-before 关系，不是机器指令的时间表。</desc>
+  <defs>
+    <marker id="hb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker>
+  </defs>
+  <rect width="800" height="850" rx="18" fill="#f8fafc"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle">
+    <text x="400" y="40" font-size="26" font-weight="700" fill="#0f172a">怎样保证另一个线程读到 42？</text>
+    <text x="400" y="73" font-size="19" fill="#475569">前提：共享变量 x 初始为 0，只有 A 将它写为 42</text>
+
+    <rect x="24" y="96" width="752" height="252" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="48" y="130" text-anchor="start" font-size="23" font-weight="700" fill="#92400e">① 只让 B 晚一点读取</text>
+    <text x="200" y="169" font-size="21" font-weight="700" fill="#334155">线程 A</text>
+    <text x="600" y="169" font-size="21" font-weight="700" fill="#334155">线程 B</text>
+    <rect x="60" y="187" width="280" height="72" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <rect x="460" y="187" width="280" height="72" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="200" y="231" font-size="24" fill="#0f172a">写入 x = 42</text>
+    <text x="600" y="215" font-size="20" fill="#475569">休眠一会儿</text>
+    <text x="600" y="245" font-size="24" fill="#0f172a">再读取 x</text>
+    <text x="400" y="217" font-size="18" fill="#92400e">没有建立</text>
+    <text x="400" y="243" font-size="18" fill="#92400e">同步关系</text>
+    <rect x="48" y="280" width="704" height="48" rx="10" fill="#fef3c7"/>
+    <text x="400" y="311" font-size="21" font-weight="700" fill="#92400e">即使 A 已经写完，B 也不保证读到 42</text>
+
+    <rect x="24" y="370" width="752" height="416" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="48" y="405" text-anchor="start" font-size="23" font-weight="700" fill="#1e40af">② 通过同一把锁，建立写入到读取的关系</text>
+    <text x="200" y="446" font-size="21" font-weight="700" fill="#334155">线程 A</text>
+    <text x="600" y="446" font-size="21" font-weight="700" fill="#334155">线程 B</text>
+    <rect x="60" y="464" width="280" height="60" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="200" y="502" font-size="22" fill="#0f172a">持锁写入 x = 42</text>
+    <path d="M 200 530 L 200 584" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#hb-arrow)"/>
+    <text x="280" y="563" font-size="19" fill="#475569">程序顺序</text>
+    <rect x="60" y="592" width="280" height="60" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="200" y="630" font-size="23" fill="#1e40af">释放锁 L</text>
+    <rect x="460" y="592" width="280" height="60" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="600" y="630" font-size="22" fill="#1e40af">随后取得同一把锁 L</text>
+    <path d="M 346 622 L 452 622" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#hb-arrow)"/>
+    <text x="400" y="604" font-size="19" font-weight="700" fill="#1d4ed8">锁定规则</text>
+    <path d="M 600 658 L 600 712" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#hb-arrow)"/>
+    <text x="680" y="692" font-size="19" fill="#475569">程序顺序</text>
+    <rect x="460" y="720" width="280" height="48" rx="10" fill="#dcfce7" stroke="#86efac"/>
+    <text x="600" y="751" font-size="22" font-weight="700" fill="#166534">持锁读取 x，得到 42</text>
+    <text x="200" y="705" font-size="20" font-weight="700" fill="#1e40af">沿蓝色箭头连接：</text>
+    <text x="200" y="736" font-size="19" fill="#1e40af">写入 x happens-before 读取 x</text>
+  </g>
+  <text x="400" y="824" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" font-size="19" fill="#475569">蓝色箭头表示 happens-before 关系，不是底层指令的执行时间表</text>
+</svg>
